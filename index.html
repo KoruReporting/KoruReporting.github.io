@@ -804,15 +804,27 @@
     }
 
     /* ── ROTATING EYEBROW ────────────────────────────────────────── */
-    .rotator { display: none; }
-    html.rotating .eyebrow-static { display: none; }
-    html.rotating .rotator { display: inline-grid; vertical-align: top; }
+    .rotator, .rotator-sep { display: none; }
+    html.rotating .eyebrow-static {
+      position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap;
+    }
+    html.rotating .rotator {
+      display: inline-block; position: relative; vertical-align: top;
+      height: 1.4em; white-space: nowrap;
+      transition: width 0.45s ease;
+    }
+    html.rotating .rotator-sep { display: inline; padding: 0 0.6em; }
     .rotator > span {
-      grid-area: 1 / 1;
+      position: absolute; left: 0; top: 0;
       opacity: 0;
       transform: translateY(0.6em);
       transition: opacity 0.5s ease, transform 0.5s ease;
-      color: rgba(232,245,233,0.9);
+    }
+    .rotator-what > span { color: rgba(232,245,233,0.9); }
+    .rotator-who > span { color: rgba(255,255,255,0.62); }
+    @media (max-width: 768px) {
+      html.rotating .rotator-sep { display: none; }
+      html.rotating .rotator-who { display: block; margin-top: 4px; }
     }
     .rotator > span.active { opacity: 1; transform: none; }
     .rotator > span.leaving { opacity: 0; transform: translateY(-0.6em); }
@@ -928,7 +940,7 @@
     <div class="hero-media" aria-hidden="true">
       <video id="hero-video" muted loop playsinline preload="none" poster="hero-factory.jpg"></video>
     </div>
-    <div class="hero-eyebrow">Scope 1 and 2 emissions for <span class="eyebrow-static">manufacturers and food producers</span><span class="rotator" aria-hidden="true"><span class="active">manufacturers</span><span>food producers</span><span>Tier 2 and 3 suppliers</span></span></div>
+    <div class="hero-eyebrow"><span class="eyebrow-static">CDP, EcoVadis and customer emissions requests, and Scope 1 and 2 inventories, for manufacturers, food producers and Tier 2 and 3 suppliers</span><span class="rotator rotator-what" aria-hidden="true"><span class="active">CDP supply chain requests</span><span>EcoVadis assessments</span><span>Customer supplier surveys</span><span>Scope 1 and 2 inventories</span></span><span class="rotator-sep" aria-hidden="true">·</span><span class="rotator rotator-who" aria-hidden="true"><span class="active">Manufacturers</span><span>Food producers</span><span>Tier 2 and 3 suppliers</span></span></div>
     <h1 class="hero-headline">You did the work.<br><em>Let's show it in numbers your customers trust.</em></h1>
     <p class="hero-subhead">Koru helps mid-sized manufacturers and food producers turn the records they already keep, such as utility bills, fuel invoices and meter logs, into a documented Scope 1 and 2 emissions inventory. Then the next customer questionnaire takes an afternoon, not a month.</p>
     <div class="hero-actions">
@@ -1213,18 +1225,25 @@
       });
 
       // Rotating eyebrow
-      var rot = document.querySelector('.rotator');
-      if (rot && !reduce) {
+      var rots = document.querySelectorAll('.rotator');
+      if (rots.length && !reduce) {
         document.documentElement.classList.add('rotating');
-        var words = rot.children, i = 0;
-        setInterval(function () {
-          var cur = words[i];
+        var fit = function (rot) { rot.style.width = rot.querySelector('.active').offsetWidth + 'px'; };
+        var advance = function (rot) {
+          var words = rot.children, i = rot._i || 0, cur = words[i];
           cur.classList.remove('active');
           cur.classList.add('leaving');
           setTimeout(function () { cur.classList.remove('leaving'); }, 500);
-          i = (i + 1) % words.length;
-          words[i].classList.add('active');
-        }, 2600);
+          rot._i = (i + 1) % words.length;
+          words[rot._i].classList.add('active');
+          fit(rot);
+        };
+        rots.forEach(fit);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { rots.forEach(fit); });
+        setInterval(function () {
+          advance(rots[0]);
+          if (rots[1]) setTimeout(function () { advance(rots[1]); }, 250);
+        }, 2800);
       }
 
       if (!('IntersectionObserver' in window)) return;
