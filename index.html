@@ -1195,8 +1195,13 @@
       var hv = document.getElementById('hero-video');
       var saveData = navigator.connection && navigator.connection.saveData;
       if (hv && !reduce && !saveData && window.matchMedia('(min-width: 769px)').matches) {
+        var tryPlay = function () { if (hv.paused) { var p = hv.play(); if (p) p.catch(function () {}); } };
+        hv.muted = true;
+        hv.autoplay = true;
         hv.src = 'hero-factory.mp4';
-        hv.play().catch(function () {});
+        hv.addEventListener('canplay', tryPlay);
+        document.addEventListener('visibilitychange', function () { if (!document.hidden) tryPlay(); });
+        tryPlay();
       }
 
       // Mobile menu
